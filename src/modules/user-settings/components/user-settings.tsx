@@ -14,6 +14,7 @@ import { UsageTab } from 'src/modules/user-settings/components/usage-tab';
 import { useRootSelector, useAppDispatch } from 'src/stores';
 import { snapshotSelectors, snapshotThunks } from 'src/stores/snapshot-slice';
 import { useGetSnapshotUsage } from 'src/stores/wpcom-api';
+import { useGethideWPDCQuery } from 'src/stores/installed-apps-api';
 import { UserSettingsTab } from '../user-settings-types';
 
 export default function UserSettings() {
@@ -35,6 +36,8 @@ export default function UserSettings() {
 	const [ selectedTabName, setSelectedTabName ] = useState< string | undefined >();
 
 	const isOffline = useOffline();
+
+	const { data: hideWPDC } = useGethideWPDCQuery();
 
 	const resetLocalState = useCallback( () => {
 		setNeedsToOpenUserSettings( false );
@@ -67,14 +70,17 @@ export default function UserSettings() {
 
 	const tabs: UserSettingsTab[] = [
 		{
-			name: 'account',
-			title: __( 'Account' ),
-		},
-		{
 			name: 'preferences',
 			title: __( 'Preferences' ),
 		},
 	];
+
+	if ( ! hideWPDC ) {
+		tabs.unshift( {
+			name: 'account',
+			title: __( 'Account' ),
+		} );
+	}
 
 	if ( isAuthenticated ) {
 		tabs.push( {

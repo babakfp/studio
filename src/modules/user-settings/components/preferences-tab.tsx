@@ -1,3 +1,4 @@
+import { ToggleControl } from '@wordpress/components';
 import { useI18n } from '@wordpress/react-i18n';
 import { useState } from 'react';
 import Button from 'src/components/button';
@@ -8,8 +9,10 @@ import { SupportedEditor } from 'src/modules/user-settings/lib/editor';
 import { useAppDispatch, useI18nLocale } from 'src/stores';
 import { saveUserLocale } from 'src/stores/i18n-slice';
 import {
+	useGethideWPDCQuery,
 	useGetUserEditorQuery,
 	useGetUserTerminalQuery,
+	useSavehideWPDCMutation,
 	useSaveUserEditorMutation,
 	useSaveUserTerminalMutation,
 } from 'src/stores/installed-apps-api';
@@ -22,11 +25,14 @@ export const PreferencesTab = ( { onClose }: { onClose: () => void } ) => {
 
 	const { data: editor } = useGetUserEditorQuery();
 	const { data: terminal = 'terminal' } = useGetUserTerminalQuery();
+	const { data: hideWPDC } = useGethideWPDCQuery();
 	const [ saveEditor ] = useSaveUserEditorMutation();
 	const [ saveTerminal ] = useSaveUserTerminalMutation();
+	const [ savehideWPDC ] = useSavehideWPDCMutation();
 
 	const [ currentEditor, setCurrentEditor ] = useState< SupportedEditor | null >( editor ?? null );
 	const [ currentTerminal, setCurrentTerminal ] = useState( terminal );
+	const [ currenthideWPDC, setCurrenthideWPDC ] = useState( hideWPDC );
 
 	const savePreferences = async () => {
 		await dispatch( saveUserLocale( locale ) );
@@ -34,6 +40,7 @@ export const PreferencesTab = ( { onClose }: { onClose: () => void } ) => {
 			await saveEditor( currentEditor );
 		}
 		await saveTerminal( currentTerminal );
+		await savehideWPDC( currenthideWPDC );
 		onClose();
 	};
 
@@ -41,11 +48,15 @@ export const PreferencesTab = ( { onClose }: { onClose: () => void } ) => {
 		setLocale( savedLocale );
 		setCurrentEditor( editor ?? null );
 		setCurrentTerminal( terminal );
+		setCurrenthideWPDC( hideWPDC );
 		onClose();
 	};
 
 	const hasChanges =
-		locale !== savedLocale || currentEditor !== editor || currentTerminal !== terminal;
+		locale !== savedLocale ||
+		currentEditor !== editor ||
+		currentTerminal !== terminal ||
+		currenthideWPDC !== hideWPDC;
 
 	return (
 		<>
@@ -56,6 +67,12 @@ export const PreferencesTab = ( { onClose }: { onClose: () => void } ) => {
 				disabled={ editor === undefined }
 			/>
 			<TerminalPicker value={ currentTerminal } onChange={ setCurrentTerminal } />
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label="Hide WordPress.Com"
+				checked={ currenthideWPDC }
+				onChange={ () => setCurrenthideWPDC( ( state ) => ! state ) }
+			/>
 			<div className="mt-auto pt-2 flex justify-end gap-3">
 				<Button variant="tertiary" onClick={ cancelChanges }>
 					{ __( 'Cancel' ) }

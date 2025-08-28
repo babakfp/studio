@@ -127,7 +127,8 @@ type UserDataSafeKeys =
 	| 'sentryUserId'
 	| 'lastSeenVersion'
 	| 'preferredTerminal'
-	| 'preferredEditor';
+	| 'preferredEditor'
+	| 'hideWPDC';
 
 type PartialUserDataWithSafeKeysToUpdate = Partial< Pick< UserData, UserDataSafeKeys > >;
 

@@ -1370,6 +1370,16 @@ export async function getUserTerminal(): Promise< SupportedTerminal > {
 	return userData.preferredTerminal || DEFAULT_TERMINAL;
 }
 
+export async function savehideWPDC( event: IpcMainInvokeEvent, hideWPDC: boolean | undefined ) {
+	await sendIpcEventToRenderer( 'user-preference-changed' );
+	await updateAppdata( { hideWPDC } );
+}
+
+export async function gethideWPDC() {
+	const userData = await loadUserData();
+	return userData.hideWPDC;
+}
+
 export async function isFullscreen( _event: IpcMainInvokeEvent ): Promise< boolean > {
 	const window = await getMainWindow();
 	return window.isFullScreen();

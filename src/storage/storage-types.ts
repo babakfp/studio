@@ -31,6 +31,7 @@ export interface UserData {
 	lastSeenVersion?: string;
 	preferredTerminal?: SupportedTerminal;
 	preferredEditor?: SupportedEditor;
+	hideWPDC?: boolean;
 	newSites?: NewSiteDetails[];
 }
 

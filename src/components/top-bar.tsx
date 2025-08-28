@@ -11,6 +11,7 @@ import { useOffline } from 'src/hooks/use-offline';
 import { getIpcApi } from 'src/lib/get-ipc-api';
 import { getLocalizedLink } from 'src/lib/get-localized-link';
 import { useI18nLocale } from 'src/stores';
+import { useGethideWPDCQuery } from 'src/stores/installed-apps-api';
 interface TopBarProps {
 	onToggleSidebar: () => void;
 }
@@ -123,6 +124,7 @@ function SettingsButton() {
 export default function TopBar( { onToggleSidebar }: TopBarProps ) {
 	const { __ } = useI18n();
 	const locale = useI18nLocale();
+	const { data: hideWPDC } = useGethideWPDCQuery();
 
 	const openDocs = () => {
 		getIpcApi().openURL( getLocalizedLink( locale, 'docsStudio' ) );
@@ -136,7 +138,7 @@ export default function TopBar( { onToggleSidebar }: TopBarProps ) {
 			</div>
 
 			<div className="app-no-drag-region flex items-center space-x-1.5 rtl:space-x-reverse">
-				<Authentication />
+				{ ! hideWPDC && <Authentication /> }
 				<SettingsButton />
 				<Tooltip text={ __( 'Get help' ) } placement="bottom-start">
 					<Button onClick={ openDocs } aria-label={ __( 'Get help' ) } variant="icon">

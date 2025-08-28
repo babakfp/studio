@@ -1,6 +1,7 @@
 import { TabPanel } from '@wordpress/components';
 import { useI18n } from '@wordpress/react-i18n';
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
+import { useGethideWPDCQuery } from 'src/stores/installed-apps-api';
 
 export type TabName = 'overview' | 'sync' | 'settings' | 'assistant' | 'import-export' | 'previews';
 type Tab = React.ComponentProps< typeof TabPanel >[ 'tabs' ][ number ] & {
@@ -9,6 +10,7 @@ type Tab = React.ComponentProps< typeof TabPanel >[ 'tabs' ][ number ] & {
 
 function useTabs() {
 	const { __ } = useI18n();
+	const { data: hideWPDC } = useGethideWPDCQuery();
 
 	return useMemo( () => {
 		const tabs: Tab[] = [
@@ -17,17 +19,22 @@ function useTabs() {
 				name: 'overview',
 				title: __( 'Overview' ),
 			},
-			{
-				order: 2,
-				name: 'sync',
-				title: __( 'Sync' ),
-			},
-			{
-				order: 3,
-				name: 'previews',
-				title: __( 'Previews' ),
-			},
 		];
+
+		if ( ! hideWPDC ) {
+			tabs.push(
+				{
+					order: 2,
+					name: 'sync',
+					title: __( 'Sync' ),
+				},
+				{
+					order: 3,
+					name: 'previews',
+					title: __( 'Previews' ),
+				}
+			);
+		}
 
 		tabs.push(
 			{
@@ -42,15 +49,18 @@ function useTabs() {
 			}
 		);
 
-		tabs.push( {
-			order: 6,
-			name: 'assistant',
-			title: __( 'Assistant' ),
-			className: 'components-tab-panel__tabs--assistant ltr:pl-8 rtl:pr-8 ltr:ml-auto rtl:mr-auto',
-		} );
+		if ( ! hideWPDC ) {
+			tabs.push( {
+				order: 6,
+				name: 'assistant',
+				title: __( 'Assistant' ),
+				className:
+					'components-tab-panel__tabs--assistant ltr:pl-8 rtl:pr-8 ltr:ml-auto rtl:mr-auto',
+			} );
+		}
 
 		return tabs.sort( ( a, b ) => a.order - b.order );
-	}, [ __ ] );
+	}, [ __, hideWPDC ] );
 }
 interface ContentTabsContextType {
 	selectedTab: TabName;

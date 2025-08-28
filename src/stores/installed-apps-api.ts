@@ -55,6 +55,13 @@ export const installedAppsApi = createApi( {
 			},
 			providesTags: [ 'UserPreferences' ],
 		} ),
+		gethideWPDC: builder.query< boolean | undefined, void >( {
+			queryFn: async () => {
+				const status = await getIpcApi().gethideWPDC();
+				return { data: status };
+			},
+			providesTags: [ 'UserPreferences' ],
+		} ),
 		saveUserEditor: builder.mutation< SupportedEditor, SupportedEditor >( {
 			queryFn: async ( editor ) => {
 				await getIpcApi().saveUserEditor( editor );
@@ -69,6 +76,13 @@ export const installedAppsApi = createApi( {
 			},
 			invalidatesTags: [ 'UserPreferences' ],
 		} ),
+		savehideWPDC: builder.mutation< boolean | undefined, boolean | undefined >( {
+			queryFn: async ( value ) => {
+				await getIpcApi().savehideWPDC( value );
+				return { data: value };
+			},
+			invalidatesTags: [ 'UserPreferences' ],
+		} ),
 	} ),
 } );
 
@@ -76,8 +90,10 @@ export const {
 	useGetInstalledAppsQuery,
 	useGetUserEditorQuery,
 	useGetUserTerminalQuery,
+	useGethideWPDCQuery,
 	useSaveUserEditorMutation,
 	useSaveUserTerminalMutation,
+	useSavehideWPDCMutation,
 } = installedAppsApi;
 
 export const selectInstalledEditors = createSelector(
